@@ -3,11 +3,12 @@ from datetime import date, time
 
 import typer
 
+from railwatch.core.logging import setup_logging
 from railwatch.models import Filters, Station, WatchJob
 from railwatch.providers import get_provider
 from railwatch.services.runner import run_job
 
-app = typer.Typer(no_args_is_help=True)
+app = typer.Typer(no_args_is_help=True, callback=setup_logging)
 
 DEFAULT_BRANDS = ["EIP", "EIC", "IC", "TLK"]
 

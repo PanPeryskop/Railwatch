@@ -235,7 +235,7 @@ export function ConnectionSearch() {
                             </div>
                           </TableCell>
                           <TableCell className={best ? "text-right font-semibold text-primary" : "text-right"}>
-                            {c.price !== null ? `${Number(c.price).toFixed(2)} zł` : "—"}
+                            {c.price !== null ? `${Number(c.price).toFixed(2)} zł` : "-"}
                           </TableCell>
                         </TableRow>
                       )
