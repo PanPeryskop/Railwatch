@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from models import Connection, Query, Station
+from railwatch.models import Connection, Query, Station
 
 
 class Provider(Protocol):

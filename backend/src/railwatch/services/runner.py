@@ -1,7 +1,7 @@
 from datetime import date
 
-from models import Connection, Query, WatchJob
-from providers import get_provider
+from railwatch.models import Connection, Query, WatchJob
+from railwatch.providers import get_provider
 
 
 async def run_job(job: WatchJob, today: date) -> list[Connection]:

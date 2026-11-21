@@ -11,5 +11,16 @@ dependencies = [
     "fastapi>=0.161.0",
     "koleo-cli==0.2.137.40",
     "pydantic>=2",
+    "typer>=0.12",
     "uvicorn>=0.54.0",
 ]
+
+[project.scripts]
+railwatch = "railwatch.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/railwatch"]

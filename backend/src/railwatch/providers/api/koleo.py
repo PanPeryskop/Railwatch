@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from koleo.api import KoleoAPI, V3ConnectionResult
 
-from models import Connection, Query, Station, Train
+from railwatch.models import Connection, Query, Station, Train
 
 
 class KoleoProvider:

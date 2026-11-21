@@ -3,8 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from models import Connection, Query, Station
-from providers.api.koleo import KoleoProvider
+from railwatch.models import Connection, Query, Station
+from railwatch.providers.api.koleo import KoleoProvider
 
 koleo = KoleoProvider()
 
