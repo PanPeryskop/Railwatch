@@ -18,6 +18,8 @@
   const KEEP_ATTRS = ["class", "id", "role", "href", "type", "name", "value", "placeholder", "for"]
   const TEST_ATTRS = ["data-testid", "data-test", "data-cy", "data-qa"]
 
+  const SKIP_AREA = "footer, script, style, noscript, template"
+
   const clean = (text) => (text || "").replace(/\s+/g, " ").trim()
   const isField = (el) => ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)
   const byRef = (ref) => document.querySelector(`[data-rw-ref="${ref}"]`)
@@ -53,7 +55,7 @@
       const isButton = ["submit", "button", "reset"].includes(el.type)
       return clean(el.getAttribute("placeholder") || el.getAttribute("title") || (isButton ? el.value : ""))
     }
-    return clean(el.innerText || el.getAttribute("title") || el.querySelector("img")?.alt).slice(0, 80)
+    return clean(el.innerText || el.getAttribute("title") || el.querySelector("img")?.alt).slice(0, 160)
   }
 
   function visible(el) {
@@ -94,18 +96,29 @@
     for (const el of document.querySelectorAll(SELECTOR)) {
       if (lines.length >= maxElements) break
       const elRole = role(el)
-      if (!elRole || SKIP_ROLES.has(elRole) || !visible(el)) continue
+      if (!elRole || SKIP_ROLES.has(elRole) || !visible(el) || el.closest(SKIP_AREA)) continue
       const ref = "e" + (lines.length + 1)
       el.setAttribute("data-rw-ref", ref)
       let line = `[${ref}] ${elRole} "${name(el)}"`
       if (isField(el) && !["checkbox", "radio"].includes(el.type)) line += ` value="${clean(el.value).slice(0, 60)}"`
+      if (elRole === "spinbutton" && !isField(el)) line += ` value="${clean(el.getAttribute("aria-valuetext") || el.innerText)}"`
       if (el.checked) line += " checked"
       if (el.disabled || el.getAttribute("aria-disabled") === "true") line += " disabled"
       if (el.getAttribute("aria-expanded")) line += ` expanded=${el.getAttribute("aria-expanded")}`
       lines.push(line)
     }
-    const text = (document.body?.innerText ?? "").split("\n").map(clean).filter(Boolean).join("\n")
-    return { lines, text }
+    return { lines, text: looseText() }
+  }
+
+  function looseText() {
+    const lines = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement
+      const text = clean(walker.currentNode.data)
+      if (text && !parent.closest(`[data-rw-ref], ${SKIP_AREA}`) && visible(parent)) lines.push(text)
+    }
+    return lines.join("\n")
   }
 
   function describe(ref) {

@@ -1,14 +1,23 @@
 import asyncio
 from datetime import date, time
+from pathlib import Path
 
+import httpx
 import typer
 
+from railwatch.agent.compare import HEADER, compare_with_koleo
+from railwatch.agent.llm import LLM
+from railwatch.agent.loop import run_agent
 from railwatch.core.logging import setup_logging
 from railwatch.models import Filters, Station, WatchJob
 from railwatch.providers import get_provider
 from railwatch.services.runner import run_job
 
 app = typer.Typer(no_args_is_help=True, callback=setup_logging)
+llm_app = typer.Typer(no_args_is_help=True)
+agent_app = typer.Typer(no_args_is_help=True)
+app.add_typer(llm_app, name="llm")
+app.add_typer(agent_app, name="agent")
 
 DEFAULT_BRANDS = ["EIP", "EIC", "IC", "TLK"]
 
@@ -74,3 +83,61 @@ def serve(host: str = "127.0.0.1", port: int = 8000, reload: bool = False) -> No
     import uvicorn
 
     uvicorn.run("railwatch.api.app:app", host=host, port=port, reload=reload)
+
+
+@llm_app.command()
+def check() -> None:
+    async def run() -> None:
+        llm = LLM()
+        try:
+            models = await llm.models()
+        except httpx.HTTPError:
+            print("Ollama nie działa, uruchom: ollama serve")
+            raise typer.Exit(1)
+        finally:
+            await llm.close()
+        if llm.model not in models:
+            print(f"Brak modelu, uruchom: ollama pull {llm.model}")
+            raise typer.Exit(1)
+        print(f"OK: {llm.model}")
+
+    asyncio.run(run())
+
+
+@agent_app.command()
+def explore(
+    site: str = typer.Option(...),
+    url: str = typer.Option(...),
+    origin: str = typer.Option(..., "--from"),
+    destination: str = typer.Option(..., "--to"),
+    day: str = typer.Option(..., "--date"),
+    max_steps: int = 30,
+) -> None:
+    session = asyncio.run(run_agent(site, url, origin, destination, date.fromisoformat(day), max_steps))
+    for row in session.rows:
+        print(f"{row.departure} → {row.arrival}  {row.transfers} przes.  {', '.join(row.trains)}  {row.price or '-'}")
+    print(f"{session.status} {session.reason or ''}")
+    print(f"{len(session.steps)} kroków, {session.seconds} s, tokeny {session.tokens_in}/{session.tokens_out}")
+    print(session.directory)
+
+
+@agent_app.command()
+def compare(
+    origin: str = typer.Option(..., "--from"),
+    destination: str = typer.Option(..., "--to"),
+    day: str = typer.Option(..., "--date"),
+    out: Path | None = None,
+) -> None:
+    async def run() -> None:
+        stations = [await find_station(origin), await find_station(destination)]
+        result = await compare_with_koleo(*stations, date.fromisoformat(day))
+        print(f"{HEADER}\n{result.markdown()}")
+        print(result.session.reason or "")
+        if out:
+            if not out.exists():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(f"{HEADER}\n", encoding="utf-8")
+            with out.open("a", encoding="utf-8") as file:
+                file.write(f"{result.markdown()}\n")
+
+    asyncio.run(run())

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     browser_service_url: str = "http://127.0.0.1:8100"
     ollama_url: str = "http://127.0.0.1:11434"
     llm_model: str = "qwen3:8b"
+    llm_timeout_s: int = 600
     data_dir: Path = Path("data")
     log_level: str = "INFO"
 

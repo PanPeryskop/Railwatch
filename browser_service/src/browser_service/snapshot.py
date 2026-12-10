@@ -10,7 +10,7 @@ async def run_js(page: Page, function: str, arg=None):
     return await page.evaluate(f"(arg) => ({PAGE_JS}).{function}(arg)", arg)
 
 
-async def snapshot(page: Page, max_chars: int = 6000) -> str:
+async def snapshot(page: Page, max_chars: int = 10000) -> str:
     data = await run_js(page, "snapshot", MAX_ELEMENTS)
     budget = max_chars * 2 // 3
     elements = []
@@ -23,7 +23,7 @@ async def snapshot(page: Page, max_chars: int = 6000) -> str:
     elements_text = "\n".join(elements)
     text_budget = max(max_chars - len(elements_text), 1000)
     text = data["text"][:text_budget]
-    return f"URL: {page.url}\nTytuł: {await page.title()}\n\nElementy:\n{elements_text}\n\nTekst strony:\n{text}"
+    return f"URL: {page.url}\nTytuł: {await page.title()}\n\nElementy:\n{elements_text}\n\nPozostały tekst:\n{text}"
 
 
 async def describe(page: Page, ref: str) -> dict | None:

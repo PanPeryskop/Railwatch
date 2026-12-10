@@ -63,7 +63,7 @@ async def delete_session(session_id: str) -> dict:
 
 
 @app.get("/sessions/{session_id}/snapshot")
-async def get_snapshot(session_id: str, max_chars: int = 6000) -> dict:
+async def get_snapshot(session_id: str, max_chars: int = 10000) -> dict:
     session = get_session(session_id)
     async with session.lock:
         return {"url": session.page.url, "text": await snapshot(session.page, max_chars)}

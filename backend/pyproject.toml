@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.161.0",
+    "httpx>=0.29.0",
     "koleo-cli==0.2.137.40",
     "pydantic>=2",
     "pydantic-settings>=2.16.3",
